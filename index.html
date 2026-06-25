@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>No es amor - Pro</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial;
+    background:#0a0a12;
+    color:white;
+    text-align:center;
+}
+
+#box{
+    width:900px;
+    margin:20px auto;
+    padding:20px;
+    background:#1b1b25;
+    border-radius:12px;
+}
+
+button{
+    padding:12px 16px;
+    margin:6px;
+    font-size:15px;
+    cursor:pointer;
+    border:none;
+    border-radius:6px;
+    background:#333;
+    color:white;
+}
+
+button:hover{
+    background:#555;
+}
+
+#stats{
+    margin-top:15px;
+}
+
+#popupLevel{
+    position:fixed;
+    top:20px;
+    left:50%;
+    transform:translateX(-50%);
+    background:#00c853;
+    color:black;
+    padding:15px 25px;
+    border-radius:10px;
+    font-weight:bold;
+    display:none;
+    z-index:999;
+}
+
+#creadoresBox{
+    margin-top:25px;
+}
+
+#creadoresPanel{
+    display:none;
+    margin-top:10px;
+    background:#111;
+    padding:15px;
+    border-radius:10px;
+    width:300px;
+    margin-left:auto;
+    margin-right:auto;
+    border:1px solid #444;
+}
+</style>
+</head>
+
+<body>
+
+<div id="popupLevel"></div>
+
+<div id="box">
+
+<h1>Señales de violencia en una relacion</h1>
+
+<h3 id="level">Nivel 1</h3>
+
+<p id="story">Cargando...</p>
+
+<div id="choices"></div>
+
+<div id="stats">
+🟢 Respeto: <span id="r">0</span> |
+🔴 Riesgo: <span id="v">0</span> |
+⚠️ Estado: <span id="state">Inicio</span>
+</div>
+
+<!-- CREADORES -->
+<div id="creadoresBox">
+    <button onclick="toggleCreators()">Creadores</button>
+
+    <div id="creadoresPanel">
+        <h3>Creadores del juego</h3>
+        <ul style="list-style:none;padding:0;">
+            <li>@fran_fiso</li>
+            <li>@mati_cab1905</li>
+            <li>@alan_nava1497</li>
+            <li>@joa_ttp2</li>
+        </ul>
+    </div>
+</div>
+
+</div>
+
+<script>
+
+let r = 0;
+let v = 0;
+let scene = 0;
+let lastLevel = 1;
+
+function state(){
+if(v >= 12) return "🔴 Habla con alguien ya!";
+if(v >= 6) return "🟠 En peligro";
+return "🟢 Saludable";
+}
+
+function getLevel(){
+if(scene < 6) return 1;
+if(scene < 12) return 2;
+return 3;
+}
+
+// POPUP NIVEL
+function showLevelUp(level){
+let popup = document.getElementById("popupLevel");
+popup.innerText = "🎉 FELICIDADES! PASASTE AL NIVEL " + level;
+popup.style.display = "block";
+
+setTimeout(()=>{
+popup.style.display="none";
+},2000);
+}
+
+const data = [
+
+{
+t:"Te pide la contraseña del celular por 'confianza'.",
+c:[["Decir que es un límite personal",2,0],["Dar contraseña",0,2],["Explicar privacidad",3,0]]
+},
+{
+t:"Se molesta si tardas en responder.",
+c:[["Responder por presión",0,2],["Hablar del tema",3,0],["Ignorar",1,1]]
+},
+{
+t:"Te dice con quién puedes hablar.",
+c:[["Aceptar control",0,3],["Poner límites",3,0],["Discutir",0,2]]
+},
+{
+t:"Revisa tus redes sin permiso.",
+c:[["Normalizar",0,3],["Hablar confianza",3,0],["Hacer lo mismo",0,2]]
+},
+{
+t:"Te hace sentir culpable por tus amistades.",
+c:[["Aceptar culpa",0,3],["Defenderte",3,0],["Callar",1,1]]
+},
+{
+t:"Discusión y te bloquea como castigo.",
+c:[["Aceptar bloqueo",0,2],["Hablar luego",2,0],["Responder igual",0,2]]
+},
+{
+t:"Te critica constantemente.",
+c:[["Creerlo",0,3],["Hablarlo",3,0],["Ignorar",1,1]]
+},
+{
+t:"Te pide ubicación todo el tiempo.",
+c:[["Aceptar control",0,3],["Rechazar",3,0],["Negociar",2,0]]
+},
+{
+t:"Te dice que nadie más te va a querer.",
+c:[["Creerlo",0,4],["Reconocer manipulación",4,0],["Callar",1,1]]
+},
+{
+t:"Te aísla de amigos.",
+c:[["Aceptar aislamiento",0,4],["Buscar ayuda",4,0],["Negociar",2,0]]
+},
+{
+t:"Gaslighting: te hace dudar de tu memoria.",
+c:[["Creerlo",0,4],["Analizar",4,0],["Ignorar",1,1]]
+},
+{
+t:"Última decisión: ¿qué haces?",
+c:[["Salir de relación tóxica",4,0],["Seguir igual",0,5],["Pedir ayuda",4,0]]
+}
+
+];
+
+function update(){
+
+document.getElementById("r").innerText=r;
+document.getElementById("v").innerText=v;
+document.getElementById("state").innerText=state();
+
+let lvl = getLevel();
+document.getElementById("level").innerText="Nivel "+lvl;
+
+// detectar cambio de nivel
+if(lvl !== lastLevel){
+showLevelUp(lvl);
+lastLevel = lvl;
+}
+
+}
+
+function load(){
+
+if(scene >= data.length){
+end();
+return;
+}
+
+let s = data[scene];
+
+document.getElementById("story").innerText=s.t;
+
+let box=document.getElementById("choices");
+box.innerHTML="";
+
+s.c.forEach(c=>{
+
+let b=document.createElement("button");
+b.innerText=c[0];
+
+b.onclick=()=>{
+
+r+=c[1];
+v+=c[2];
+
+scene++;
+
+update();
+load();
+
+};
+
+box.appendChild(b);
+
+});
+
+}
+
+function end(){
+
+let result="";
+
+if(v >= 12){
+result="🔴 Relación peligrosa. Busca ayuda y apoyo.";
+}else if(v >= 6){
+result="🟠 Señales de alerta. Reflexiona y pon límites.";
+}else{
+result="🟢 Relación saludable basada en respeto.";
+}
+
+document.getElementById("box").innerHTML=`
+<h1>FIN DEL JUEGO</h1>
+<h3>${result}</h3>
+<p>Respeto: ${r} | Riesgo: ${v}</p>
+<button onclick="location.reload()">Reiniciar</button>
+`;
+
+}
+
+// CREADORES
+function toggleCreators(){
+let panel = document.getElementById("creadoresPanel");
+
+if(panel.style.display==="block"){
+panel.style.display="none";
+}else{
+panel.style.display="block";
+}
+}
+
+update();
+load();
+
+</script>
+
+</body>
+</html>
